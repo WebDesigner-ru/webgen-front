@@ -5,10 +5,10 @@ import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
 
 const SLIDES = [
-  { src: "/landing/card1.webp", tab: "Продавайте" },
-  { src: "/landing/card2.webp", tab: "Записывайте" },
-  { src: "/landing/card3.webp", tab: "Публикуйте" },
-  { src: "/landing/card4.webp", tab: "Общайтесь" },
+  { src: "/landing/giga.webp", title: "Гигаком — интернет-провайдер" },
+  { src: "/landing/arto.webp", title: "Arto Estates — недвижимость" },
+  { src: "/landing/cypg.webp", title: "Cyprus Property Gallery — девелопер" },
+  { src: "/landing/phc.webp", title: "PHC Tsangarides — юридическая фирма" },
 ];
 
 export function BusinessCarousel() {
@@ -57,24 +57,7 @@ export function BusinessCarousel() {
         <h2 className="headline-font text-3xl md:text-4xl font-normal text-white">
           Что мы <span className="gradient-text-animated">делаем</span>
         </h2>
-        <p className="text-lg leading-relaxed text-white/60 mt-4">Реализуем любой бизнес-процесс на сайте</p>
-      </div>
-
-      {/* Tabs */}
-      <div className="max-container flex flex-wrap justify-center gap-3 mb-10">
-        {SLIDES.map((slide, i) => (
-          <button
-            key={i}
-            onClick={() => scrollTo(i)}
-            className={`rounded-full px-5 py-2.5 text-sm font-medium label-font transition-all ${
-              selectedIndex === i
-                ? "bg-white/15 text-white border border-blue-400/30"
-                : "text-white/50 bg-white/5 border border-white/10 hover:bg-white/10"
-            }`}
-          >
-            {slide.tab}
-          </button>
-        ))}
+        <p className="text-lg leading-relaxed text-white/60 mt-4">Несколько наших последних проектов</p>
       </div>
 
       {/* Carousel */}
@@ -100,7 +83,7 @@ export function BusinessCarousel() {
               <div className="relative aspect-[1.718/1] rounded-2xl overflow-hidden">
                 <Image
                   src={slide.src}
-                  alt={slide.tab}
+                  alt={slide.title}
                   width={1920}
                   height={1118}
                   className="w-full h-full object-cover"
@@ -119,7 +102,7 @@ export function BusinessCarousel() {
             <button
               key={i}
               onClick={() => scrollTo(i)}
-              aria-label={`Слайд ${i + 1}: ${slide.tab}`}
+              aria-label={`Слайд ${i + 1}: ${slide.title}`}
               className="relative flex items-center justify-center w-11 h-11"
             >
               <span className={`block rounded-full transition-all ${

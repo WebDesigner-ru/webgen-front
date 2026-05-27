@@ -2,7 +2,7 @@
 
 import { useRef, useCallback, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { RevealSection } from "@/components/agency/RevealSection";
+import { RevealSection } from "../animations/RevealSection";
 
 interface PortfolioItem {
   title: string;
@@ -15,13 +15,14 @@ interface PortfolioItem {
 }
 
 const ITEMS: PortfolioItem[] = [
-  { title: "CTHDRL", label: "Брендинг", video: "/portfolio/video1.mp4", image: "/portfolio/gustav-nordebrink.jpg", href: "https://cthdrl.co", description: "Имиджевый сайт для бренд-студии. Минималистичный дизайн с акцентом на типографику и анимации при скролле.", tags: ["Брендинг", "Анимация", "Минимализм"] },
-  { title: "Gustav Nordebrink", label: "Портфолио", image: "/portfolio/gustav-nordebrink.jpg", href: "https://nordebrink.com", description: "Портфолио-сайт для дизайнера. Сеточная раскладка, фокус на работы, плавные переходы между проектами.", tags: ["Портфолио", "Сетка", "Переходы"] },
-  { title: "HLE", label: "Продукт", video: "/portfolio/video2.mp4", image: "/portfolio/katherine-pihl.jpg", href: "https://hle.io", description: "Продуктовый лендинг с 3D-элементами и интерактивными секциями. Современный tech-стиль.", tags: ["Продукт", "3D", "Интерактив"] },
-  { title: "LoveFrom", label: "Студия", video: "/portfolio/video3.mp4", image: "/portfolio/patrick-miller.jpg", href: "https://lovefrom.com", description: "Сайт дизайн-студии. Детальная типографика, выверенные пропорции, премиальный подход к каждому элементу.", tags: ["Студия", "Премиум", "Типографика"] },
-  { title: "Katherine Pihl", label: "Портфолио", image: "/portfolio/katherine-pihl.jpg", href: "https://katherinepihl.com", description: "Персональное портфолио с галереей работ. Мягкая цветовая палитра, плавные анимации появления.", tags: ["Портфолио", "Галерея", "Анимация"] },
-  { title: "Socialclub", label: "Агентство", video: "/portfolio/video4.mp4", image: "/portfolio/gustav-nordebrink.jpg", href: "https://socialclubparis.com", description: "Сайт креативного агентства. Нестандартная навигация, видео-фоны, смелая верстка.", tags: ["Агентство", "Креатив", "Видео"] },
-  { title: "Patrick Miller", label: "Дизайнер", image: "/portfolio/patrick-miller.jpg", href: "https://patrickmiller.se", description: "Сайт-визитка дизайнера. Фокус на типографику и пустое пространство, минимум элементов.", tags: ["Визитка", "Минимализм", "Типографика"] },
+  { title: "Arto Estates", label: "Недвижимость", image: "/portfolio/arto-villa.webp", description: "Сайт агентства премиальной недвижимости на Кипре. Каталог объектов с фильтрами, детальные карточки вилл, кинематографичная подача.", tags: ["Недвижимость", "Каталог", "Премиум"] },
+  { title: "Cyprus Property Gallery", label: "Девелопер", image: "/portfolio/cypg-villa.webp", description: "Сайт девелопера в Лимасоле: витрина жилых комплексов, фильтры по типу и статусу, страницы проектов.", tags: ["Девелопер", "Проекты", "Лимасол"] },
+  { title: "Гигаком", label: "Интернет-провайдер", image: "/portfolio/giga-home.webp", description: "Сайт регионального интернет- и ТВ-провайдера: подбор тарифов, проверка адреса подключения, акцент на быстром пути к заявке.", tags: ["Провайдер", "Тарифы", "Заявки"] },
+  { title: "PHC Tsangarides", label: "Юридическая фирма", image: "/portfolio/phc-home.webp", description: "Сайт юридической фирмы на Кипре: практики, команда, аналитика. Сдержанная типографика и доверительный тон.", tags: ["Юристы", "Корпоративный", "Мультиязык"] },
+  { title: "Arto · Каталог", label: "Каталог объектов", image: "/portfolio/arto-listing.webp", description: "Каталог недвижимости: карточки с ценой и параметрами, фильтры по локации, типу и бюджету.", tags: ["Каталог", "Фильтры", "Карточки"] },
+  { title: "Cyprus Property Gallery · Проекты", label: "Каталог проектов", image: "/portfolio/cypg-listing.webp", description: "Витрина проектов девелопера: сетка карточек с ценами и статусом, быстрые фильтры по типу и локации.", tags: ["Витрина", "Фильтры", "Девелопмент"] },
+  { title: "Гигаком · Онлайн-ТВ", label: "ТВ-сервис", image: "/portfolio/giga-tv.webp", description: "Раздел онлайн-ТВ провайдера: каналы, подборки фильмов и новинки. Яркая контентная сетка внутри основного сайта.", tags: ["ТВ", "Контент", "UI"] },
+  { title: "PHC · Практика", label: "Юридические услуги", image: "/portfolio/phc-work.webp", description: "Раздел практик и кейсов юридической фирмы: строгая редакторская типографика, фильтры по направлениям.", tags: ["Редактура", "Типографика", "Практики"] },
 ];
 
 function GalleryItem({ item, className = "", onOpen }: { item: PortfolioItem; className?: string; onOpen: (item: PortfolioItem) => void }) {
@@ -82,7 +83,6 @@ function PortfolioModal({ item, onClose }: { item: PortfolioItem; onClose: () =>
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const win = window as any;
     const lenisInstance = win.__lenis;
     const savedScroll = lenisInstance?.scroll ?? document.documentElement.scrollTop ?? window.scrollY;
@@ -143,18 +143,6 @@ function PortfolioModal({ item, onClose }: { item: PortfolioItem; onClose: () =>
       <div className="flex flex-col items-center text-center pt-8 pb-12 px-6">
         <p className="label-font text-xs text-slate-400 uppercase tracking-[0.2em] mb-3">{item.label}</p>
         <h2 className="headline-font text-3xl md:text-4xl font-medium text-slate-900 mb-5">{item.title}</h2>
-
-        {item.href && (
-          <a
-            href={item.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-primary inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium mb-8"
-          >
-            <span className="material-symbols-outlined text-base">language</span>
-            Перейти на сайт
-          </a>
-        )}
 
         {item.description && (
           <p className="text-sm text-slate-500 max-w-lg leading-relaxed mb-6">{item.description}</p>
@@ -233,7 +221,7 @@ export function PortfolioSection() {
               {/* Row 3 */}
               <GalleryItem item={ITEMS[5]} onOpen={setActiveItem} />
               <GalleryItem item={ITEMS[6]} className="md:col-span-2" onOpen={setActiveItem} />
-              <GalleryItem item={ITEMS[0]} onOpen={setActiveItem} />
+              <GalleryItem item={ITEMS[7]} onOpen={setActiveItem} />
             </div>
           </div>
         </RevealSection>

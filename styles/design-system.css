@@ -201,6 +201,46 @@ body {
     transform: translateY(-2px);
 }
 
+/* ---- Border Beam — мягкий световой луч по контуру стекла ---- */
+@property --beam-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+.beam-edge {
+    position: relative;
+    isolation: isolate;
+}
+.beam-edge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+        from var(--beam-angle),
+        transparent 0deg,
+        transparent 230deg,
+        rgba(96, 165, 250, 0.5) 300deg,
+        rgba(224, 242, 255, 0.95) 322deg,
+        rgba(6, 182, 212, 0.5) 344deg,
+        transparent 360deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+    animation: beam-rotate 7s linear infinite;
+}
+@keyframes beam-rotate {
+    to { --beam-angle: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .beam-edge::after { animation: none; opacity: 0.3; }
+}
+
 /* Tag/pill — neumorphic variants */
 .tag-neu-light {
     background: var(--clay);

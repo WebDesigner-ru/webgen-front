@@ -1,6 +1,6 @@
 "use client";
 
-import { HeroPanel, HeroBadge, HeroTitle, HeroDescription, HeroActions } from "./HeroAnimated";
+import { HeroPanel, HeroTitle, HeroDescription, HeroActions } from "./HeroAnimated";
 
 export function HeroSection() {
   return (
@@ -10,7 +10,16 @@ export function HeroSection() {
       style={{ marginTop: "-4rem", paddingTop: "4rem" }}
     >
       <div className="absolute inset-0 z-0">
-        <video autoPlay loop muted playsInline aria-hidden="true" className="w-full h-full object-cover">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ transform: "translateZ(0)", willChange: "transform" }}
+        >
           <source src="/hero-vid.mp4" type="video/mp4" />
         </video>
         <div
@@ -36,39 +45,22 @@ export function HeroSection() {
           />
 
           <div className="relative z-10 flex flex-col items-center text-center gap-6">
-            <HeroBadge
-              className="inline-flex"
-              style={{
-                background: "rgba(59, 130, 246, 0.15)",
-                border: "1px solid rgba(59, 130, 246, 0.25)",
-                borderRadius: "9999px",
-                padding: "0.625rem 1.25rem",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.5rem",
-              }}
-            >
-              <span className="material-symbols-outlined text-blue-400 text-base leading-none">apartment</span>
-              <span className="label-font text-xs font-medium uppercase tracking-wider text-blue-300">ВЕБ-СТУДИЯ · РОССИЯ</span>
-            </HeroBadge>
-
             <HeroTitle>
               <h1 className="headline-font text-3xl sm:text-4xl md:text-5xl font-normal leading-tight text-white">
-                Сайт, который<br />
-                <span className="gradient-text-animated">работает на бизнес</span>
+                В <span className="gradient-text-animated">3 раза быстрее</span><br />
+                средней студии
               </h1>
             </HeroTitle>
 
             <HeroDescription>
               <p className="text-base leading-relaxed max-w-xl text-blue-100/70">
-                Лендинг, магазин, платформа с личным кабинетом и оплатой —<br className="hidden sm:block" />
-                разрабатываем под ключ для малого и среднего бизнеса.
+                Делаем сайт под ваши нужды, а не по шаблону.
               </p>
             </HeroDescription>
 
             <HeroActions className="flex flex-wrap justify-center gap-4">
               <a href="#calculator" className="btn-primary-dark inline-flex items-center gap-2 text-base">Рассчитать стоимость</a>
-              <a href="#work" className="btn-gradient-border-dark inline-flex items-center gap-2 text-base">Примеры работ</a>
+              <a href="#process" className="btn-gradient-border-dark inline-flex items-center gap-2 text-base">Как мы работаем</a>
             </HeroActions>
           </div>
         </HeroPanel>

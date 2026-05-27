@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback, type FormEvent } from "react";
-import { RevealSection } from "@/components/agency/RevealSection";
-import { submitContactForm } from "@/lib/agency-api";
+import { RevealSection } from "../animations/RevealSection";
+import { submitContactForm } from "../../lib/api";
 
 /* ---- Custom Select ---- */
 function CustomSelect({
@@ -76,6 +76,7 @@ function CustomSelect({
 export function ContactSection() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [company, setCompany] = useState("");
   const [projectType, setProjectType] = useState("");
   const [budget, setBudget] = useState("");
@@ -92,17 +93,19 @@ export function ContactSection() {
     if (submitGuard.current) return;
     const newErrors: Record<string, boolean> = {};
     if (!name.trim()) newErrors.name = true;
-    if (!email.trim()) newErrors.email = true;
+    const emailOK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    if (!email.trim() || !emailOK) newErrors.email = true;
     if (!projectType) newErrors.projectType = true;
     if (!consent) newErrors.consent = true;
     if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
     submitGuard.current = true;
     setErrors({}); setSubmitError(false); setIsSubmitting(true);
     try {
-      await submitContactForm({ name: name.trim(), email: email.trim(), company: company.trim() || undefined, project_type: projectType, budget: budget || undefined, message: message.trim() });
+      const msg = phone.trim() ? `Телефон: ${phone.trim()}\n\n${message.trim()}` : message.trim();
+      await submitContactForm({ name: name.trim(), email: email.trim(), company: company.trim() || undefined, project_type: projectType, budget: budget || undefined, message: msg });
       setSubmitted(true);
     } catch { setSubmitError(true); submitGuard.current = false; } finally { setIsSubmitting(false); }
-  }, [name, email, company, projectType, budget, message, consent]);
+  }, [name, email, phone, company, projectType, budget, message, consent]);
 
   function clearError(field: string) { setErrors((prev) => { const next = { ...prev }; delete next[field]; return next; }); }
 
@@ -114,10 +117,14 @@ export function ContactSection() {
     { value: "unsure", label: "Не уверен" },
   ];
   const budgetOptions = [
-    { value: "lt100", label: "до 100 000 ₽" },
-    { value: "100-300", label: "100–300 000 ₽" },
-    { value: "300-1m", label: "300 000 – 1 000 000 ₽" },
+    { value: "", label: "Не указан" },
+    { value: "lt50", label: "до 50 000 ₽" },
+    { value: "50-100", label: "50 000 – 100 000 ₽" },
+    { value: "100-200", label: "100 000 – 200 000 ₽" },
+    { value: "200-500", label: "200 000 – 500 000 ₽" },
+    { value: "500-1m", label: "500 000 – 1 000 000 ₽" },
     { value: "gt1m", label: "от 1 000 000 ₽" },
+    { value: "unsure", label: "Ещё не определились" },
   ];
 
   const inputCls = "neumorphic-inset-soft rounded-xl p-4 text-sm outline-none w-full";
@@ -131,10 +138,7 @@ export function ContactSection() {
         </div>
 
         <RevealSection>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Form — glass panel, takes most of the width */}
-            <div className="lg:col-span-8">
-              <div className="card-neu-light p-8 md:p-10">
+          <div className="card-neu-light p-8 md:p-10 max-w-3xl mx-auto">
                 <div>
                   {submitted ? (
                     <div className="flex flex-col items-center text-center gap-6 py-12">
@@ -143,7 +147,7 @@ export function ContactSection() {
                       </div>
                       <div>
                         <h3 className="headline-font text-2xl font-normal mb-2">Заявка отправлена!</h3>
-                        <p className="text-sm text-muted">Мы ответим в течение 24 часов</p>
+                        <p className="text-sm text-muted">Мы ответим в ближайшее время</p>
                       </div>
                     </div>
                   ) : (
@@ -162,8 +166,8 @@ export function ContactSection() {
                             />
                           </div>
                           <div className="flex flex-col gap-2">
-                            <label htmlFor="contact-email" className="label-font text-xs uppercase font-medium text-slate-500">Email или телефон</label>
-                            <input id="contact-email" type="text" placeholder="email@example.com" value={email}
+                            <label htmlFor="contact-email" className="label-font text-xs uppercase font-medium text-slate-500">Email</label>
+                            <input id="contact-email" type="email" required placeholder="email@example.com" value={email}
                               onChange={(e) => { setEmail(e.target.value); clearError("email"); }}
                               className={inputCls}
                               style={errors.email ? { boxShadow: errorShadow } : {}}
@@ -172,6 +176,13 @@ export function ContactSection() {
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="flex flex-col gap-2">
+                            <label htmlFor="contact-phone" className="label-font text-xs uppercase font-medium text-slate-500">Телефон <span className="font-normal normal-case tracking-normal">(необязательно)</span></label>
+                            <input id="contact-phone" type="tel" placeholder="+7 (___) ___-__-__" value={phone}
+                              onChange={(e) => setPhone(e.target.value)}
+                              className={inputCls}
+                            />
+                          </div>
                           <div className="flex flex-col gap-2">
                             <label className="label-font text-xs uppercase font-medium text-slate-500">Тип проекта</label>
                             <CustomSelect
@@ -232,59 +243,6 @@ export function ContactSection() {
                     </>
                   )}
                 </div>
-              </div>
-            </div>
-
-            {/* Contact cards — stacked on the right */}
-            <div className="lg:col-span-4 flex flex-col gap-4">
-              <a
-                href="mailto:hello@webdesigner.ru"
-                className="group card-neu-light p-5 flex items-center gap-4 hover:scale-[1.02] transition-all duration-300"
-              >
-                <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors flex-shrink-0">
-                  <span className="material-symbols-outlined text-xl text-blue-500">mail</span>
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-[var(--text-primary)]">Email</p>
-                  <p className="text-xs text-muted truncate">hello@webdesigner.ru</p>
-                </div>
-                <span className="material-symbols-outlined text-base text-slate-300 ml-auto group-hover:text-blue-400 group-hover:translate-x-1 transition-all flex-shrink-0">
-                  arrow_forward
-                </span>
-              </a>
-
-              <a
-                href="https://t.me/webdesigner"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group card-neu-light p-5 flex items-center gap-4 hover:scale-[1.02] transition-all duration-300"
-              >
-                <div className="w-11 h-11 rounded-xl bg-cyan-50 flex items-center justify-center group-hover:bg-cyan-100 transition-colors flex-shrink-0">
-                  <span className="material-symbols-outlined text-xl text-cyan-500">send</span>
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-[var(--text-primary)]">Telegram</p>
-                  <p className="text-xs text-muted">@webdesigner</p>
-                </div>
-                <span className="material-symbols-outlined text-base text-slate-300 ml-auto group-hover:text-cyan-400 group-hover:translate-x-1 transition-all flex-shrink-0">
-                  arrow_forward
-                </span>
-              </a>
-
-              <div className="card-neu-light p-5 flex items-center gap-4">
-                <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center flex-shrink-0">
-                  <span className="material-symbols-outlined text-xl text-emerald-500">schedule</span>
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-[var(--text-primary)]">Время работы</p>
-                  <p className="text-xs text-muted">Пн–Пт, 10:00–19:00 МСК</p>
-                </div>
-                <div className="ml-auto flex items-center gap-1.5 flex-shrink-0">
-                  <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-xs text-emerald-500 font-medium">Online</span>
-                </div>
-              </div>
-            </div>
           </div>
         </RevealSection>
       </div>
